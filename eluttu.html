@@ -1774,6 +1774,56 @@
       return null;
     }
 
+
+    function isoEditDist(a, b, maxD = 2) {
+      if (Math.abs(a.length - b.length) > maxD) return maxD + 1;
+      const n = a.length, m = b.length;
+      const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+      for (let i = 0; i <= n; i++) dp[i][0] = i;
+      for (let j = 0; j <= m; j++) dp[0][j] = j;
+      for (let i = 1; i <= n; i++) {
+        let rowMin = maxD + 1;
+        for (let j = 1; j <= m; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          let v = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+          if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+            v = Math.min(v, dp[i - 2][j - 2] + cost);
+          }
+          dp[i][j] = v;
+          if (v < rowMin) rowMin = v;
+        }
+        if (rowMin > maxD) return maxD + 1;
+      }
+      return dp[n][m];
+    }
+
+    function peelStandaloneSlots(wordIso) {
+      const results = [];
+      function rec(curIso, allowedSlots, accChain, accSufs, depth) {
+        if (depth > 0 && curIso.length >= 2) {
+          results.push({ stemIso: curIso, caseChain: accChain, srcSuffix: accSufs });
+        }
+        if (depth >= 5) return;
+        for (const slotName of allowedSlots) {
+          const morphemes = activeSlots[slotName] || [];
+          for (const mor of morphemes) {
+            if (curIso.length > mor.form.length + 1 && curIso.endsWith(mor.form)) {
+              const rawStem = curIso.slice(0, curIso.length - mor.form.length);
+              const nextChain = [mor.tag, ...accChain];
+              const nextSufs = mor.form + (accSufs ? '+' + accSufs : '');
+              const cands = getBoundaryCandidates(rawStem, mor.form, mor.tag);
+              const nextSlots = activeSlotPrev[slotName] || [];
+              for (const c of cands.slice(0, 2)) {
+                rec(c, nextSlots, nextChain, nextSufs, depth + 1);
+              }
+            }
+          }
+        }
+      }
+      rec(wordIso, ['CLITIC', 'COP_NEG', 'NOMINALIZER', 'PARTICIPLE', 'VERB_END', 'POSTP', 'CASE', 'PLURAL'], [], '', 0);
+      return results;
+    }
+
     function lookupIsoToken(wordIso) {
       // 0. Exact Inflection Override in ISO
       const ov = state.overrides.find(o => o.src_iso === wordIso);
@@ -2035,6 +2085,24 @@
             caseType: 'compound',
             srcSuffix: ''
           };
+        }
+      }
+      // 4. Fuzzy / spelling-variant fallback (Damerau-Levenshtein <= 1 for len 4..7, <= 2 for len >= 8)
+      if (!lookupIsoTokenNoOverride._inFuzzy && wordIso.length >= 4) {
+        const maxD = wordIso.length >= 8 ? 2 : 1;
+        let bestFuzzy = null;
+        let bestD = maxD + 1;
+        for (const e of state.lexicon) {
+          if (!e.srcIso || e.srcIso.length < 3 || e.srcIso.includes(' ')) continue;
+          const d = isoEditDist(wordIso, e.srcIso, maxD);
+          if (d > 0 && d < bestD) {
+            bestD = d;
+            bestFuzzy = e;
+            if (d === 1) break;
+          }
+        }
+        if (bestFuzzy) {
+          return { isOverride: false, isFuzzy: true, fuzzyDistance: bestD, entry: bestFuzzy, caseChain: [], caseType: 'fuzzy', srcSuffix: '' };
         }
       }
       return null;
@@ -2471,20 +2539,27 @@
         if (!k) return;
         this.counts[k] = (this.counts[k] || 0) + delta;
       },
-      learnContext(prevIso, nextIso, tgtIso) {
+      learnContext(prevIso, nextIso, tgtIso, topicIsos = []) {
         if (!tgtIso) return;
         this.bump(`U|${tgtIso}`, 1);
         if (prevIso) this.bump(`L|${prevIso}|${tgtIso}`, 1);
         if (nextIso) this.bump(`R|${tgtIso}|${nextIso}`, 1);
         if (prevIso && nextIso) this.bump(`T|${prevIso}|${nextIso}|${tgtIso}`, 1);
+        for (const tw of topicIsos) {
+          if (tw && tw.length >= 3) this.bump(`B|${tw}|${tgtIso}`, 1);
+        }
       },
-      scoreAlt(prevIso, nextIso, tgtIso) {
+      scoreAlt(prevIso, nextIso, tgtIso, topicIsos = []) {
         if (!tgtIso) return 0;
         const u = this.counts[`U|${tgtIso}`] || 0;
         const l = prevIso ? (this.counts[`L|${prevIso}|${tgtIso}`] || 0) : 0;
         const r = nextIso ? (this.counts[`R|${tgtIso}|${nextIso}`] || 0) : 0;
         const t = (prevIso && nextIso) ? (this.counts[`T|${prevIso}|${nextIso}|${tgtIso}`] || 0) : 0;
-        return u + (l * 3) + (r * 3) + (t * 6);
+        let b = 0;
+        for (const tw of topicIsos) {
+          if (tw) b += (this.counts[`B|${tw}|${tgtIso}`] || 0);
+        }
+        return u + (l * 3) + (r * 3) + (t * 6) + (b * 2);
       },
       lookupMemory(srcIso) {
         if (!srcIso) return null;
@@ -2499,12 +2574,46 @@
         }
         return bestTgt;
       },
-      bestAltIdx(prevIso, nextIso, entry) {
+      lookupStemMemory(srcIso) {
+        if (!srcIso || srcIso.length < 4) return null;
+        const splits = peelStandaloneSlots(srcIso);
+        splits.sort((a, b) => b.caseChain.length - a.caseChain.length || a.stemIso.length - b.stemIso.length);
+        for (const sp of splits) {
+          if (sp.caseChain.includes('loc') && sp.caseChain.includes('allative')) continue;
+          const prefix = `S|${sp.stemIso}|`;
+          let bestTgtStem = null;
+          let bestCount = 0;
+          for (const [k, cnt] of Object.entries(this.counts || {})) {
+            if (k.startsWith(prefix) && cnt > bestCount) {
+              bestCount = cnt;
+              bestTgtStem = k.slice(prefix.length);
+            }
+          }
+          if (bestTgtStem) {
+            const infIso = applyCaseSandhiChainIso(bestTgtStem, sp.caseChain, { pos: 'നാമം', rSandhi: 'ril' });
+            return { srcStemIso: sp.stemIso, tgtStemIso: bestTgtStem, caseChain: sp.caseChain, outIso: infIso, out: isoToMl(infIso) };
+          }
+        }
+        return null;
+      },
+      suggestForUnknown(srcIso) {
+        if (!srcIso || srcIso.length < 3) return null;
+        let best = null;
+        let bestD = 3;
+        for (const e of state.lexicon) {
+          if (!e.srcIso || e.srcIso.includes(' ')) continue;
+          const d = isoEditDist(srcIso, e.srcIso, 2);
+          if (d < bestD) { bestD = d; best = e; }
+        }
+        if (best) return { type: 'near_lexicon', src: best.src, tgt: (best.tgt || [])[0] || '', dist: bestD };
+        return null;
+      },
+      bestAltIdx(prevIso, nextIso, entry, topicIsos = []) {
         if (!entry || !Array.isArray(entry.tgtIso) || entry.tgtIso.length <= 1) return 0;
         let bestIdx = 0;
         let bestScore = -1;
         for (let i = 0; i < entry.tgtIso.length; i++) {
-          const s = this.scoreAlt(prevIso, nextIso, entry.tgtIso[i]);
+          const s = this.scoreAlt(prevIso, nextIso, entry.tgtIso[i], topicIsos);
           if (s > bestScore) { bestScore = s; bestIdx = i; }
         }
         return bestScore > 0 ? bestIdx : 0;
@@ -2537,7 +2646,7 @@
                 }
               }
               if (matchedAlt) {
-                this.learnContext(prevIso, nextIso, matchedAlt);
+                this.learnContext(prevIso, nextIso, matchedAlt, sIsos.filter((_, idx2) => idx2 !== wi));
                 learnedEvents++;
               }
             } else if (sWords.length === tWords.length && sWords[wi] !== tWords[wi]) {
@@ -2545,6 +2654,18 @@
               const k = `${sWords[wi]}|||${tWords[wi]}`;
               discovered.set(k, (discovered.get(k) || 0) + 1);
               this.counts[`M|${sIsos[wi]}|${tWords[wi]}`] = (this.counts[`M|${sIsos[wi]}|${tWords[wi]}`] || 0) + 1;
+              // Stem- & slot-aware memory: peel shared/tail slots to generalize across inflections
+              const sSplits = peelStandaloneSlots(sIsos[wi]);
+              const tSplits = peelStandaloneSlots(tIsos[wi]);
+              if (sSplits.length && tSplits.length) {
+                for (const ss of sSplits) {
+                  const ts = tSplits.find(x => x.caseChain.join('+') === ss.caseChain.join('+'));
+                  if (ts && ss.stemIso !== ts.stemIso) {
+                    this.bump(`S|${ss.stemIso}|${ts.stemIso}`, 1);
+                    break;
+                  }
+                }
+              }
             }
           }
           // Store full parallel phrase/sentence memory for direct recall
@@ -2675,14 +2796,17 @@
           }
           const prevWordIso = (idx > 0 && rawTokens[idx - 2]) ? mlToIso(rawTokens[idx - 2]) : '^';
           const nextWordIso = (idx + 2 < rawTokens.length && rawTokens[idx + 2]) ? mlToIso(rawTokens[idx + 2]) : '$';
-          const chosenIdx = state.selectedAlts[key] !== undefined ? state.selectedAlts[key] : PachaTinyLM.bestAltIdx(prevWordIso, nextWordIso, match.entry);
+          const chosenIdx = state.selectedAlts[key] !== undefined ? state.selectedAlts[key] : PachaTinyLM.bestAltIdx(prevWordIso, nextWordIso, match.entry, rawTokens.filter(x => x && !/^\s+$/.test(x)).map(x => mlToIso(x)));
           let baseTgtIso = match.entry.tgtIso[chosenIdx] || match.entry.tgtIso[0];
           let outIso = inflectEntryAltIso(match.entry, chosenIdx, match, baseTgtIso);
           const outMl = isoToMl(outIso);
           const isNativeNoHighlight = (match.entry.origin === 'Native / Dravidian') && !match.entry.isAbusive;
           const tokType = match.entry.isAbusive ? 'abusive' : (isNameEntry ? 'name' : (isNativeNoHighlight ? 'native' : 'replaced'));
+          const conf = match.isOverride ? (match.caseType && match.caseType.startsWith('tinylm') ? 90 : 100) : (match.isFuzzy ? 82 : (match.caseChain && match.caseChain.length ? 95 : 100));
           result.push({
             type: tokType,
+            confidence: conf,
+            isFuzzy: Boolean(match.isFuzzy),
             raw: tok,
             srcIso,
             outIso,
@@ -2717,10 +2841,33 @@
             });
             continue;
           }
+          const stemHit = PachaTinyLM.lookupStemMemory(srcIso);
+          if (stemHit) {
+            const stemEntry = { id: 'tinylm_stem_' + stemHit.srcStemIso, src: isoToMl(stemHit.srcStemIso), srcIso: stemHit.srcStemIso, tgt: [isoToMl(stemHit.tgtStemIso)], tgtIso: [stemHit.tgtStemIso], pos: 'AI Stem', origin: 'TinyLM', isGendered: false, rSandhi: 'ril' };
+            result.push({
+              type: 'replaced',
+              confidence: 88,
+              raw: tok,
+              srcIso,
+              outIso: stemHit.outIso,
+              out: stemHit.out,
+              entry: stemEntry,
+              caseChain: stemHit.caseChain,
+              caseType: stemHit.caseChain.join('+'),
+              srcSuffix: '',
+              isOverride: false,
+              chosenIdx: 0,
+              key: `${idx}_${tok}`,
+              idx
+            });
+            continue;
+          }
           const loanInfo = classifyLoanword(tok);
+          const aiHint = PachaTinyLM.suggestForUnknown(srcIso);
           const uType = loanInfo.isLoan ? 'suspect' : (loanInfo.isName ? 'name' : 'native');
           result.push({
             type: uType,
+            aiHint,
             raw: tok,
             srcIso,
             outIso: srcIso,
@@ -2929,9 +3076,13 @@
       const contentEl = document.getElementById('lt-popover-content');
       let badgeCls = 'bg-emerald-100 text-emerald-800';
       let badgeText = 'പച്ചമലയാളം';
-      if (t.type === 'suspect') { badgeCls = 'bg-red-100 text-red-800'; badgeText = 'കടംവാങ്ങിയ വാക്ക് (Loanword)'; }
+      if (t.type === 'suspect') {
+        badgeCls = 'bg-red-100 text-red-800';
+        badgeText = 'കടംവാങ്ങിയ വാക്ക്' + (t.aiHint ? ` · near: ${t.aiHint.src} → ${t.aiHint.tgt}` : ' (Loanword)');
+      }
       else if (t.type === 'abusive') { badgeCls = 'bg-red-100 text-red-800'; badgeText = 'അനുചിതം — പകരം മാറ്റി'; }
       else if (t.type === 'name') { badgeCls = 'bg-violet-100 text-violet-800'; badgeText = 'പേര് (Proper Noun)'; }
+      else if (t.confidence && t.confidence < 95) { badgeText += ` · ${t.confidence}%${t.isFuzzy ? ' Fuzzy' : ' AI'}`; }
 
       // Suggestions list
       let suggestionsHtml = '';
