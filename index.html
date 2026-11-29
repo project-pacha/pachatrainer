@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>പച്ചമലയാളം മൊഴിമാറ്റി (ISO 15919) &amp; Data Trainer</title>
+  <title>പച്ചമലയാളം മൊഴിമാറ്റി</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.7.0/sql-wasm.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -11,12 +11,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-canvas: #f3f7f4;
+      --bg-canvas: #f8faf9;
       --bg-card: #ffffff;
-      --ink: #102b26;
-      --ink-muted: #42635b;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --border: #e2e8f0;
       --accent: #146c43;
-      --accent-soft: #e3f3eb;
+      --accent-soft: #ecfdf5;
       --warn-bg: #fef3c7;
       --warn-border: #d97706;
       --warn-ink: #92400e;
@@ -27,112 +28,45 @@
       color: var(--ink);
       overflow-x: hidden;
     }
-    .ml-text {
-      font-family: 'Noto Sans Malayalam', 'Inter', sans-serif;
-      line-height: 1.7;
-    }
+    .ml-text { font-family: 'Noto Sans Malayalam', 'Inter', sans-serif; line-height: 1.7; }
     .pacha-card {
       background: var(--bg-card);
-      border: 2px solid var(--ink);
-      box-shadow: 4px 4px 0px var(--ink);
-      border-radius: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
     }
     .pacha-card-sm {
       background: var(--bg-card);
-      border: 1.5px solid var(--ink);
-      box-shadow: 2.5px 2.5px 0px var(--ink);
-      border-radius: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
     }
     .pacha-btn {
-      border: 1.5px solid var(--ink);
-      box-shadow: 2px 2px 0px var(--ink);
-      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      border: 1px solid #cbd5e1;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
     }
-    .pacha-btn:active {
-      transform: translate(1.5px, 1.5px);
-      box-shadow: 0.5px 0.5px 0px var(--ink);
-    }
-    .tab-active {
-      background-color: var(--ink);
-      color: #ffffff;
-    }
-    .tab-idle {
-      background-color: #ffffff;
-      color: var(--ink);
-    }
-    .tab-idle:hover {
-      background-color: var(--accent-soft);
-    }
-    .tok-replaced {
-      background-color: #d1fae5;
-      border-bottom: 2px solid #059669;
-      border-radius: 4px;
-      padding: 1px 4px;
-      cursor: pointer;
-    }
-    .tok-replaced:hover {
-      background-color: #a7f3d0;
-    }
-    .tok-suspect {
-      background-color: var(--warn-bg);
-      border-bottom: 2px dashed var(--warn-border);
-      border-radius: 4px;
-      padding: 1px 4px;
-      cursor: pointer;
-    }
-    .tok-suspect:hover {
-      background-color: #fde68a;
-    }
-    .tok-abusive {
-      background-color: #ffedd5;
-      border-bottom: 2px dashed #ea580c;
-      color: #9a3412;
-      border-radius: 4px;
-      padding: 1px 4px;
-      cursor: pointer;
-    }
-    .tok-abusive:hover {
-      background-color: #fed7aa;
-    }
-    .tok-name {
-      background-color: #dbeafe;
-      border-bottom: 2px solid #2563eb;
-      color: #1e40af;
-      border-radius: 4px;
-      padding: 1px 4px;
-      cursor: pointer;
-    }
-    .tok-name:hover {
-      background-color: #bfdbfe;
-    }
-    .tok-native {
-      padding: 1px 2px;
-    }
-    .toast-enter {
-      animation: slideUp 0.2s ease-out;
-    }
-    @keyframes slideUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .tab-active { background-color: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .tab-idle { background-color: #ffffff; color: var(--ink-muted); }
+    .tab-idle:hover { background-color: #f1f5f9; color: var(--ink); }
+    .tok-replaced { background-color: #d1fae5; border-bottom: 1.5px solid #059669; border-radius: 3px; padding: 1px 3px; cursor: pointer; }
+    .tok-replaced:hover { background-color: #a7f3d0; }
+    .tok-suspect { background-color: var(--warn-bg); border-bottom: 1.5px dashed var(--warn-border); border-radius: 3px; padding: 1px 3px; cursor: pointer; }
+    .tok-suspect:hover { background-color: #fde68a; }
+    .tok-abusive { background-color: #ffedd5; border-bottom: 1.5px dashed #ea580c; color: #9a3412; border-radius: 3px; padding: 1px 3px; cursor: pointer; }
+    .tok-name { background-color: #dbeafe; border-bottom: 1.5px solid #2563eb; color: #1e40af; border-radius: 3px; padding: 1px 3px; cursor: pointer; }
+    .tok-native { padding: 1px 2px; }
+    .cat-row-confirmed { background-color: #f0fdf4; }
+    .toast-enter { animation: slideUp 0.18s ease-out; }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
   <!-- Header -->
-  <header class="bg-white border-b-2 border-[#102b26] sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-[#146c43] border-2 border-[#102b26] shadow-[2px_2px_0_#102b26] flex items-center justify-center text-white font-bold text-lg ml-text">
-          പ
-        </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#102b26] leading-tight">
-            പച്ചമലയാളം <span class="font-semibold text-[#146c43]">ISO 15919 Translator &amp; Data Trainer</span>
-          </h1>
-          <p class="text-xs text-[#42635b] flex flex-wrap items-center gap-2">
-            <span>ISO 15919 + ŭ (Samvrutokaram) Layer · Dravidian Sandhi Engine</span>
-            <span id="sqlite-status-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#e3f3eb] text-[#146c43] border border-[#102b26]">SQLite WASM: Loading...</span>
-          </p>
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-md bg-[#146c43] flex items-center justify-center text-white font-bold text-base ml-text">പ</div>
+        <div class="flex items-center gap-2.5">
+          <h1 class="text-base font-bold text-slate-900 ml-text">പച്ചമലയാളം <span class="font-medium text-slate-500 text-sm">CAT &amp; Trainer</span></h1>
+          <span id="sqlite-status-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-[#146c43] border border-emerald-200">SQLite: Loading...</span>
         </div>
       </div>
 
@@ -158,23 +92,14 @@
 
     <!-- ==================== VIEW 1: TRANSLATOR ==================== -->
     <section id="view-translator" class="space-y-5">
-      <!-- Sample Presets & Toggles -->
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-semibold uppercase tracking-wider text-[#42635b]">Samples:</span>
-          <button type="button" class="sample-btn pacha-btn bg-white hover:bg-[#e3f3eb] px-2.5 py-1 rounded-md text-xs font-medium ml-text" data-sample="0">പ്രകൃതിയും വാനവും</button>
-          <button type="button" class="sample-btn pacha-btn bg-white hover:bg-[#e3f3eb] px-2.5 py-1 rounded-md text-xs font-medium ml-text" data-sample="1">അവന്റെയും അച്ചന്റെയും</button>
-          <button type="button" class="sample-btn pacha-btn bg-white hover:bg-[#e3f3eb] px-2.5 py-1 rounded-md text-xs font-medium ml-text" data-sample="2">മരങ്ങളും പുഴകളും</button>
-        </div>
-        <div class="flex flex-wrap items-center gap-4">
-          <span id="csv-status-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#e3f3eb] text-[#146c43] border border-[#102b26]">
-            CSV Dictionaries: Loading...
-          </span>
-          <label class="inline-flex items-center gap-2 text-xs font-medium text-[#102b26] cursor-pointer select-none">
-            <input id="toggle-scrutiny" type="checkbox" checked class="w-4 h-4 accent-[#146c43] rounded" />
-            <span>Highlight Sanskrit/Foreign Loans</span>
-          </label>
-        </div>
+        <span id="csv-status-badge" class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-50 text-[#146c43] border border-emerald-200">
+          Dictionaries: Loading...
+        </span>
+        <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
+          <input id="toggle-scrutiny" type="checkbox" checked class="w-4 h-4 accent-[#146c43] rounded" />
+          <span>Highlight Loanwords</span>
+        </label>
       </div>
 
       <!-- Dual Pane Translator -->
@@ -255,180 +180,155 @@
     </section>
 
     <!-- ==================== VIEW 2: DATA TRAINER ==================== -->
-    <section id="view-trainer" class="hidden space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Left: Add / Edit Training Pair -->
-        <div class="lg:col-span-7 pacha-card p-5 space-y-4">
-          <div class="flex items-center justify-between border-b border-gray-200 pb-3">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-[#146c43]">Single Pair &amp; Morphology Trainer</span>
-              <h2 id="trainer-form-title" class="text-base font-bold text-[#102b26]">Train New Malayalam → Pacha Malayalam Pair</h2>
-            </div>
-            <button id="btn-reset-form" type="button" class="text-xs font-semibold text-[#42635b] hover:text-[#102b26] underline">Reset Form</button>
+    <section id="view-trainer" class="hidden space-y-4">
+
+      <!-- 1. PRIMARY: CAT Parallel Learning Workbench -->
+      <div class="pacha-card p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-bold text-slate-900">CAT Parallel Workbench</h2>
+            <span id="tiny-lm-badge" class="text-[10px] font-mono bg-purple-50 text-purple-700 border border-purple-200 px-2 py-0.5 rounded-full font-semibold">0 patterns</span>
           </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-cat-load-from-translator" type="button" class="pacha-btn bg-white hover:bg-slate-50 px-2.5 py-1 rounded text-xs font-medium text-slate-700">Import from Translator</button>
+            <button id="btn-cat-train-all" type="button" class="pacha-btn bg-[#146c43] hover:bg-[#0f5132] text-white border-[#146c43] px-3 py-1 rounded text-xs font-semibold">Confirm &amp; Train All</button>
+            <button id="btn-clear-tinylm" type="button" class="text-xs text-slate-500 hover:text-red-600 underline">Reset AI</button>
+          </div>
+        </div>
 
-          <form id="trainer-form" class="space-y-4">
+        <div class="flex flex-wrap gap-2">
+          <textarea id="cat-source-paste" rows="2" placeholder="Paste Malayalam text here to split into CAT segments..." class="flex-1 min-w-[240px] p-2 rounded border border-slate-300 text-xs ml-text focus:outline-none focus:border-[#146c43]"></textarea>
+          <button id="btn-cat-segment" type="button" class="pacha-btn bg-slate-800 hover:bg-slate-900 text-white border-slate-800 px-3 py-1.5 rounded text-xs font-semibold self-start">Load Segments</button>
+        </div>
+
+        <div id="cat-segments-container" class="border border-slate-200 rounded-md overflow-hidden">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-[10px]">
+              <tr>
+                <th class="px-2.5 py-2 w-8">#</th>
+                <th class="px-2.5 py-2 w-[42%]">Source (Malayalam)</th>
+                <th class="px-2.5 py-2 w-[45%]">Target (Pacha Malayalam)</th>
+                <th class="px-2.5 py-2 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="cat-segments-body" class="divide-y divide-slate-200 bg-white ml-text">
+              <tr><td colspan="4" class="px-3 py-4 text-center text-slate-400">Paste Malayalam text above and click <b>Load Segments</b> to translate &amp; train row by row.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <details class="text-xs border-t border-slate-100 pt-2">
+          <summary class="cursor-pointer font-semibold text-slate-600 hover:text-slate-900">Bulk Parallel Paste (line-aligned Source ↔ Pacha)</summary>
+          <div class="mt-2 space-y-2">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
+              <textarea id="tinylm-src" rows="3" placeholder="Source Malayalam (1 sentence per line)" class="w-full p-2 rounded border border-slate-300 text-xs ml-text"></textarea>
+              <textarea id="tinylm-tgt" rows="3" placeholder="Reference Pacha Malayalam (matching lines)" class="w-full p-2 rounded border border-slate-300 text-xs ml-text"></textarea>
+            </div>
+            <div class="flex items-center gap-3">
+              <button id="btn-train-tinylm" type="button" class="pacha-btn bg-purple-700 hover:bg-purple-800 text-white border-purple-700 px-3 py-1 rounded text-xs font-semibold">Train Parallel Lines</button>
+              <span id="tinylm-status" class="text-xs text-slate-600"></span>
+            </div>
+          </div>
+        </details>
+        <div id="tinylm-candidates" class="hidden space-y-1.5 pt-2 border-t border-slate-100"></div>
+      </div>
+
+      <!-- 2. SECONDARY: Custom Entry Form & Corpus Queue -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 pacha-card p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <h2 id="trainer-form-title" class="text-sm font-bold text-slate-900">Add Custom Lexicon Entry</h2>
+            <button id="btn-reset-form" type="button" class="text-xs text-slate-500 hover:text-slate-900 underline">Clear</button>
+          </div>
+          <form id="trainer-form" class="space-y-3">
             <input type="hidden" id="edit-entry-id" value="" />
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label for="train-src" class="block text-xs font-bold text-[#102b26] mb-1">Standard Malayalam (Source) *</label>
-                <input id="train-src" type="text" required placeholder="ഉദാ: പ്രഭാതം / പിതാവ്" class="w-full px-3 py-2 rounded-lg border-2 border-[#102b26] text-sm ml-text focus:outline-none focus:ring-2 focus:ring-[#146c43]" />
+                <label for="train-src" class="block text-[11px] font-semibold text-slate-600 mb-1">Source Word *</label>
+                <input id="train-src" type="text" required placeholder="ഉദാ: ഭൂമി, മനുഷ്യൻ" class="w-full px-2.5 py-1.5 rounded border border-slate-300 text-sm ml-text" />
               </div>
               <div>
-                <label for="train-tgt" class="block text-xs font-bold text-[#102b26] mb-1">Pacha Malayalam (Comma-separated alts) <span id="train-tgt-req">*</span></label>
-                <input id="train-tgt" type="text" required placeholder="ഉദാ: പുലരി / അച്ചൻ (Optional if Native or Name)" class="w-full px-3 py-2 rounded-lg border-2 border-[#102b26] text-sm ml-text focus:outline-none focus:ring-2 focus:ring-[#146c43]" />
+                <label for="train-tgt" class="block text-[11px] font-semibold text-slate-600 mb-1">Pacha Malayalam <span id="train-tgt-req" class="text-red-600">*</span></label>
+                <input id="train-tgt" type="text" required placeholder="ഉദാ: മണ്ണ്, നിലം" class="w-full px-2.5 py-1.5 rounded border border-slate-300 text-sm ml-text" />
               </div>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <div>
-                <label for="train-pos" class="block text-xs font-bold text-[#102b26] mb-1">Part of Speech</label>
-                <select id="train-pos" class="w-full px-2.5 py-2 rounded-lg border-2 border-[#102b26] text-xs bg-white">
+                <label for="train-pos" class="block text-[11px] font-semibold text-slate-600 mb-1">Category (POS)</label>
+                <select id="train-pos" class="w-full px-2 py-1.5 rounded border border-slate-300 text-xs bg-white">
                   <option value="നാമം">നാമം (Noun)</option>
                   <option value="സർവ്വനാമം">സർവ്വനാമം (Pronoun)</option>
                   <option value="ക്രിയ">ക്രിയ (Verb)</option>
                   <option value="വിശേഷണം">വിശേഷണം (Adj/Adv)</option>
-                  <option value="അവ്യയം">അവ്യയം (Particle)</option>
-                  <option value="പേര്">പേര് (Names / Proper Noun)</option>
-                  <option value="ശൈലി">ശൈലി (Phrase)</option>
+                  <option value="അവ്യയം">അവ്യയം (Indeclinable)</option>
+                  <option value="പേര്">പേര് (Name)</option>
+                  <option value="ശൈലി">ശൈലി (Idiom)</option>
                 </select>
               </div>
               <div>
-                <label for="train-origin" class="block text-xs font-bold text-[#102b26] mb-1">Origin</label>
-                <select id="train-origin" class="w-full px-2.5 py-2 rounded-lg border-2 border-[#102b26] text-xs bg-white">
-                  <option value="Sanskrit (Tatsama)">Sanskrit (Tatsama)</option>
-                  <option value="Sanskrit (Tadbhava)">Sanskrit (Tadbhava)</option>
-                  <option value="Foreign Loanword">Foreign Loanword</option>
+                <label for="train-origin" class="block text-[11px] font-semibold text-slate-600 mb-1">Origin</label>
+                <select id="train-origin" class="w-full px-2 py-1.5 rounded border border-slate-300 text-xs bg-white">
+                  <option value="Sanskrit (Tatsama)">Sanskrit</option>
+                  <option value="English / Foreign">English / Foreign</option>
+                  <option value="Perso-Arabic / Other">Perso-Arabic / Other</option>
                   <option value="Native / Dravidian">Native / Dravidian</option>
                   <option value="Name / Proper Noun">Name / Proper Noun</option>
-                  <option value="Compound / Neologism">Compound / Neologism</option>
                 </select>
               </div>
               <div>
-                <label for="train-r-sandhi" class="block text-xs font-bold text-[#102b26] mb-1">-ർ (-r) Sandhi Mode</label>
-                <select id="train-r-sandhi" class="w-full px-2.5 py-2 rounded-lg border-2 border-[#102b26] text-xs bg-white">
-                  <option value="ril">r → r (tāril, tārinṯe, tārinŭ, tārukaḷ)</option>
-                  <option value="ṟil">r → ṟ (kāṟil, kāṟinṯe, kāṟinŭ, kāṟukaḷ)</option>
+                <label for="train-r-sandhi" class="block text-[11px] font-semibold text-slate-600 mb-1">-r Sandhi</label>
+                <select id="train-r-sandhi" class="w-full px-2 py-1.5 rounded border border-slate-300 text-xs bg-white">
+                  <option value="ril">-രിൽ (താർ→താരിൽ)</option>
+                  <option value="ṟil">-റിൽ (കാർ→കാറിൽ)</option>
                 </select>
               </div>
             </div>
-
-            <div id="verb-fields-group" class="hidden space-y-3 p-3 rounded-lg bg-[#f3f7f4] border border-[#102b26]">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-[#146c43]">Verb Root &amp; Simple Past Forms (ക്രിയ)</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label for="train-verb-root" class="block text-xs font-bold text-[#102b26] mb-1">Source Verb Root (മൂലധാതു)</label>
-                  <input id="train-verb-root" type="text" placeholder="ഉദാ: വിനോദി (for -ക്കുക, -ച്ചുകൊണ്ടിരിക്കുന്ന)" class="w-full px-3 py-1.5 rounded-lg border-2 border-[#102b26] text-sm ml-text bg-white focus:outline-none focus:ring-2 focus:ring-[#146c43]" />
-                </div>
-                <div>
-                  <label for="train-verb-past" class="block text-xs font-bold text-[#102b26] mb-1">Source Simple Past (ഭൂതകാലം)</label>
-                  <input id="train-verb-past" type="text" placeholder="ഉദാ: വിനോദിച്ചു" class="w-full px-3 py-1.5 rounded-lg border-2 border-[#102b26] text-sm ml-text bg-white focus:outline-none focus:ring-2 focus:ring-[#146c43]" />
-                </div>
-                <div>
-                  <label for="train-tgt-verb-root" class="block text-xs font-bold text-[#146c43] mb-1">Pacha Verb Root (പച്ച ധാതു)</label>
-                  <input id="train-tgt-verb-root" type="text" placeholder="Comma-separated per alt (ഉദാ: കളിയാ, ആട്)" class="w-full px-3 py-1.5 rounded-lg border-2 border-[#102b26] text-sm ml-text bg-white focus:outline-none focus:ring-2 focus:ring-[#146c43]" />
-                </div>
-                <div>
-                  <label for="train-tgt-verb-past" class="block text-xs font-bold text-[#146c43] mb-1">Pacha Simple Past (പച്ച ഭൂതകാലം)</label>
-                  <input id="train-tgt-verb-past" type="text" placeholder="Comma-separated per alt (ഉദാ: കളിയാടി, ആടി)" class="w-full px-3 py-1.5 rounded-lg border-2 border-[#102b26] text-sm ml-text bg-white focus:outline-none focus:ring-2 focus:ring-[#146c43]" />
-                </div>
+            <div id="verb-fields-group" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-2.5 rounded bg-slate-50 border border-slate-200">
+              <div>
+                <label for="train-verb-root" class="block text-[11px] font-semibold text-slate-600 mb-1">Source Root (optional)</label>
+                <input id="train-verb-root" type="text" placeholder="ഉദാ: തുടങ്" class="w-full px-2 py-1 rounded border border-slate-300 text-xs ml-text" />
+              </div>
+              <div>
+                <label for="train-verb-past" class="block text-[11px] font-semibold text-slate-600 mb-1">Source Simple Past</label>
+                <input id="train-verb-past" type="text" placeholder="ഉദാ: തുടങ്ങി" class="w-full px-2 py-1 rounded border border-slate-300 text-xs ml-text" />
+              </div>
+              <div>
+                <label for="train-tgt-verb-root" class="block text-[11px] font-semibold text-slate-600 mb-1">Target Root (optional)</label>
+                <input id="train-tgt-verb-root" type="text" placeholder="ഉദാ: അടങ്ങ്" class="w-full px-2 py-1 rounded border border-slate-300 text-xs ml-text" />
+              </div>
+              <div>
+                <label for="train-tgt-verb-past" class="block text-[11px] font-semibold text-slate-600 mb-1">Target Simple Past</label>
+                <input id="train-tgt-verb-past" type="text" placeholder="ഉദാ: അടങ്ങി" class="w-full px-2 py-1 rounded border border-slate-300 text-xs ml-text" />
               </div>
             </div>
-
-            <div class="flex flex-wrap items-center gap-4 pt-1">
-              <label class="inline-flex items-center gap-2 text-xs font-bold text-[#102b26] cursor-pointer bg-[#e3f3eb] px-3 py-1.5 rounded-lg border border-[#102b26]">
-                <input id="train-gendered" type="checkbox" class="w-4 h-4 accent-[#146c43] rounded" />
-                <span>Gendered Noun (Plural = -mār / -മാർ, instead of -kaḷ / -കൾ)</span>
-              </label>
-              <label class="inline-flex items-center gap-2 text-xs font-bold text-[#102b26] cursor-pointer bg-[#f3f7f4] px-3 py-1.5 rounded-lg border border-[#102b26]">
-                <input id="train-is-root" type="checkbox" class="w-4 h-4 accent-[#146c43] rounded" />
-                <span>Root Entry (e.g. പര- → പരക്കുക, പരത്തുന്നു, പരത്തി)</span>
-              </label>
-              <label class="inline-flex items-center gap-2 text-xs font-bold text-[#9a3412] cursor-pointer bg-[#ffedd5] px-3 py-1.5 rounded-lg border border-[#ea580c]">
-                <input id="train-is-abusive" type="checkbox" class="w-4 h-4 accent-[#ea580c] rounded" />
-                <span>Flag as Abusive / Inappropriate (Orange highlight &amp; prompt alternatives)</span>
-              </label>
-              <label class="inline-flex items-center gap-2 text-xs font-bold text-[#146c43] cursor-pointer bg-[#e3f3eb] px-3 py-1.5 rounded-lg border border-[#146c43]">
-                <input id="train-native-exact" type="checkbox" class="w-4 h-4 accent-[#146c43] rounded" />
-                <span>Already Native (Keep exact form, no root/inflection needed)</span>
-              </label>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="train-gendered" type="checkbox" class="accent-[#146c43]" /><span>Gendered (-mār)</span></label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="train-is-root" type="checkbox" class="accent-[#146c43]" /><span>Root Word</span></label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="train-is-abusive" type="checkbox" class="accent-orange-600" /><span>Abusive</span></label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="train-native-exact" type="checkbox" class="accent-[#146c43]" /><span>Already Native</span></label>
             </div>
-
-            <div>
-              <label for="train-notes" class="block text-xs font-bold text-[#102b26] mb-1">Etymology / Dravidian Cognate Notes</label>
-              <input id="train-notes" type="text" placeholder="Optional: DED reference, root, or usage note" class="w-full px-3 py-2 rounded-lg border-2 border-[#102b26] text-sm ml-text focus:outline-none focus:ring-2 focus:ring-[#146c43]" />
+            <div class="flex items-center gap-2">
+              <input id="train-notes" type="text" placeholder="Notes (optional)" class="flex-1 px-2.5 py-1.5 rounded border border-slate-300 text-xs" />
+              <button type="submit" class="pacha-btn bg-[#146c43] hover:bg-[#0f5132] text-white border-[#146c43] px-4 py-1.5 rounded text-xs font-semibold">Save Entry</button>
             </div>
-
-            <!-- Live ISO 15919 + Sandhi Inflection Preview -->
-            <div class="p-3 rounded-lg bg-[#e3f3eb] border border-[#102b26] space-y-1.5">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-[#146c43]">Live ISO 15919 &amp; Agglutination Preview</div>
-              <div id="inflection-preview" class="text-xs ml-text text-[#102b26]">
-                Type a source and Pacha word above to preview automatic locative, genitive, dative, and plural sandhi.
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-3 pt-1">
-              <button type="submit" class="pacha-btn bg-[#146c43] hover:bg-[#0f5132] text-white px-4 py-2 rounded-lg text-sm font-bold">
-                Save &amp; Train Word
-              </button>
-              <span class="text-xs text-[#42635b]">Saved directly to SQLite &amp; active immediately</span>
-            </div>
+            <div id="inflection-preview" class="p-2.5 rounded bg-slate-50 border border-slate-200 text-xs text-slate-600">Preview appears here.</div>
           </form>
         </div>
 
-        <!-- Right: Unmapped Word Queue -->
-        <div class="lg:col-span-5 pacha-card p-5 flex flex-col gap-3">
-          <div class="flex items-center justify-between border-b border-gray-200 pb-3">
-            <div>
-              <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Corpus Scanner</span>
-              <h2 class="text-base font-bold text-[#102b26]">Unmapped Loanword Queue</h2>
-            </div>
-            <button id="btn-clear-queue" type="button" class="text-xs font-semibold text-[#42635b] hover:text-[#102b26] underline">Clear</button>
+        <div class="lg:col-span-5 pacha-card p-4 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+            <h2 class="text-sm font-bold text-slate-900">Unmapped Queue (Active Learning)</h2>
+            <button id="btn-clear-queue" type="button" class="text-xs text-slate-500 hover:text-slate-900 underline">Clear</button>
           </div>
-          <p class="text-xs text-[#42635b]">Paste any Malayalam text to extract suspected Sanskrit/foreign words not yet in SQLite:</p>
           <div class="flex gap-2">
-            <input id="corpus-scan-input" type="text" placeholder="വാക്യം ഇവിടെ ഒട്ടിക്കുക..." class="flex-1 px-3 py-1.5 rounded-lg border-2 border-[#102b26] text-xs ml-text" />
-            <button id="btn-scan-corpus" type="button" class="pacha-btn bg-amber-200 hover:bg-amber-300 px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">
-              Extract
-            </button>
+            <input id="corpus-scan-input" type="text" placeholder="Paste Malayalam text to extract loans..." class="flex-1 px-2.5 py-1.5 rounded border border-slate-300 text-xs ml-text" />
+            <button id="btn-scan-corpus" type="button" class="pacha-btn bg-amber-100 hover:bg-amber-200 border-amber-300 text-amber-900 px-3 py-1.5 rounded text-xs font-semibold shrink-0">Extract</button>
           </div>
-          <div id="unmapped-queue-list" class="flex-1 min-h-[200px] max-h-[300px] overflow-y-auto space-y-2 pr-1"></div>
+          <div id="unmapped-queue-list" class="flex-1 min-h-[180px] max-h-[260px] overflow-y-auto space-y-1.5 pr-1"></div>
         </div>
       </div>
 
-      <!-- Tiny N-gram AI & Parallel Corpus Learner (0-server) -->
-      <div class="pacha-card p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-3">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Client-Side Statistical AI (0-Server N-gram Learner)</span>
-            <h2 class="text-base font-bold text-[#102b26]">Parallel Corpus Trainer &amp; Context Disambiguator</h2>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="tiny-lm-badge" class="text-[11px] font-mono bg-purple-50 text-purple-800 border border-purple-200 px-2 py-0.5 rounded-full font-bold">0 patterns</span>
-            <button id="btn-clear-tinylm" type="button" class="text-xs font-semibold text-[#42635b] hover:text-red-700 underline">Reset AI Memory</button>
-          </div>
-        </div>
-        <p class="text-xs text-[#42635b]">Paste line-aligned <b>Malayalam</b> and <b>Pacha Malayalam</b> sentences below. The N-gram learner extracts context weights (to auto-pick the best alternative for multi-option words) and discovers unmapped word pairs.</p>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-bold text-[#42635b] mb-1">Source Malayalam (1 sentence per line)</label>
-            <textarea id="tinylm-src" rows="3" placeholder="ഭൂമിയിൽ ജലം ഉണ്ട്&#10;സൂര്യൻ പ്രകാശിക്കുന്നു" class="w-full p-2.5 rounded-lg border-2 border-[#102b26] text-xs ml-text"></textarea>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-[#42635b] mb-1">Reference Pacha Malayalam (matching lines)</label>
-            <textarea id="tinylm-tgt" rows="3" placeholder="മണ്ണിൽ വെള്ളം ഉണ്ട്&#10;ഞായർ മിന്നുന്നു" class="w-full p-2.5 rounded-lg border-2 border-[#102b26] text-xs ml-text"></textarea>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <button id="btn-train-tinylm" type="button" class="pacha-btn bg-purple-700 hover:bg-purple-800 text-white px-4 py-1.5 rounded-lg text-xs font-bold">
-            Train N-gram AI &amp; Discover Pairs
-          </button>
-          <span id="tinylm-status" class="text-xs text-[#42635b]"></span>
-        </div>
-        <div id="tinylm-candidates" class="hidden space-y-1.5 pt-2 border-t border-gray-200"></div>
-      </div>
-
-      <!-- Inflection Overrides & Sandhi Rules -->
+<!-- Inflection Overrides & Sandhi Rules -->
       <div class="pacha-card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-3">
           <div>
@@ -594,20 +494,35 @@
     </section>
 
     <!-- ==================== VIEW 3: LEXICON BROWSER ==================== -->
-    <section id="view-lexicon" class="hidden space-y-4">
-      <div class="pacha-card p-4 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+    <section id="view-lexicon" class="hidden space-y-3">
+      <div class="pacha-card p-4 space-y-3">
+        <!-- Category Tabs -->
+        <div id="lexicon-category-tabs" class="flex flex-wrap items-center gap-1.5 border-b border-slate-200 pb-2.5 text-xs">
+          <button type="button" data-cat-pos="all" data-cat-src="all" class="lex-cat-btn px-2.5 py-1 rounded border border-slate-900 bg-slate-900 text-white font-semibold">All</button>
+          <button type="button" data-cat-pos="നാമം" data-cat-src="all" class="lex-cat-btn px-2.5 py-1 rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">നാമം</button>
+          <button type="button" data-cat-pos="ക്രിയ" data-cat-src="all" class="lex-cat-btn px-2.5 py-1 rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">ക്രിയ</button>
+          <button type="button" data-cat-pos="വിശേഷണം" data-cat-src="all" class="lex-cat-btn px-2.5 py-1 rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">വിശേഷണം</button>
+          <button type="button" data-cat-pos="അവ്യയം" data-cat-src="all" class="lex-cat-btn px-2.5 py-1 rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">അവ്യയം</button>
+          <button type="button" data-cat-pos="സർവ്വനാമം" data-cat-src="all" class="lex-cat-btn px-2.5 py-1 rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">സർവ്വനാമം</button>
+          <button type="button" data-cat-pos="പേര്" data-cat-src="all" class="lex-cat-btn px-2.5 py-1 rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">പേര് (Names)</button>
+          <button type="button" data-cat-pos="ശൈലി" data-cat-src="all" class="lex-cat-btn px-2.5 py-1 rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">ശൈലി</button>
+          <button type="button" data-cat-pos="all" data-cat-src="user" class="lex-cat-btn px-2.5 py-1 rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Trained</button>
+          <button type="button" data-cat-pos="all" data-cat-src="abusive" class="lex-cat-btn px-2.5 py-1 rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50">Abusive</button>
+        </div>
+
+        <!-- Search + Filters -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[240px]">
-            <input id="lexicon-search" type="search" placeholder="Search Malayalam, ISO 15919, or Pacha..." class="flex-1 min-w-[200px] px-3 py-2 rounded-lg border-2 border-[#102b26] text-sm ml-text focus:outline-none focus:ring-2 focus:ring-[#146c43]" />
-            <select id="lexicon-filter-source" class="px-3 py-2 rounded-lg border-2 border-[#102b26] text-xs font-semibold bg-white">
+            <input id="lexicon-search" type="search" placeholder="Search Malayalam or Pacha..." class="flex-1 min-w-[200px] px-3 py-1.5 rounded border border-slate-300 text-sm ml-text focus:outline-none focus:border-[#146c43]" />
+            <select id="lexicon-filter-source" class="px-2.5 py-1.5 rounded border border-slate-300 text-xs bg-white">
               <option value="all">All Sources</option>
               <option value="user">User-Trained Only</option>
-              <option value="gendered">Gendered Nouns (-mār)</option>
-              <option value="seed">Seed Lexicon Only</option>
-              <option value="loan_rule">Loanword Rule Match</option>
-              <option value="abusive">Abusive / Inappropriate</option>
+              <option value="gendered">Gendered (-mār)</option>
+              <option value="seed">Seed Only</option>
+              <option value="loan_rule">Loanword Rule</option>
+              <option value="abusive">Abusive</option>
             </select>
-            <select id="lexicon-filter-pos" class="px-3 py-2 rounded-lg border-2 border-[#102b26] text-xs font-semibold bg-white">
+            <select id="lexicon-filter-pos" class="px-2.5 py-1.5 rounded border border-slate-300 text-xs bg-white">
               <option value="all">All POS</option>
               <option value="നാമം">നാമം</option>
               <option value="സർവ്വനാമം">സർവ്വനാമം</option>
@@ -618,23 +533,30 @@
               <option value="ശൈലി">ശൈലി</option>
             </select>
           </div>
-          <div id="lexicon-result-count" class="text-xs font-semibold text-[#42635b]">0 entries</div>
+          <div id="lexicon-result-count" class="text-xs font-medium text-slate-500">0 entries</div>
         </div>
 
-        <div class="overflow-x-auto border-2 border-[#102b26] rounded-lg">
+        <!-- Malayalam Alphabet Index -->
+        <div id="lexicon-alpha-index" class="flex flex-wrap items-center gap-1 py-1.5 px-2 rounded bg-slate-50 border border-slate-200 text-xs ml-text"></div>
+
+        <!-- Table -->
+        <div class="overflow-x-auto border border-slate-200 rounded-md">
           <table class="w-full text-left border-collapse text-sm">
-            <thead class="bg-[#102b26] text-white text-xs uppercase tracking-wider">
+            <thead class="bg-slate-800 text-white text-xs">
               <tr>
-                <th class="px-3 py-2.5">Malayalam (ISO)</th>
-                <th class="px-3 py-2.5">Pacha Malayalam (ISO)</th>
-                <th class="px-3 py-2.5">POS / Gender</th>
-                <th class="px-3 py-2.5">Notes</th>
-                <th class="px-3 py-2.5 text-right">Actions</th>
+                <th class="px-3 py-2">Malayalam</th>
+                <th class="px-3 py-2">Pacha Malayalam</th>
+                <th class="px-3 py-2">Category</th>
+                <th class="px-3 py-2">Notes</th>
+                <th class="px-3 py-2 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody id="lexicon-table-body" class="divide-y divide-gray-200 bg-white ml-text"></tbody>
+            <tbody id="lexicon-table-body" class="divide-y divide-slate-200 bg-white ml-text"></tbody>
           </table>
         </div>
+
+        <!-- Pagination -->
+        <div id="lexicon-pagination" class="flex items-center justify-between text-xs text-slate-600 pt-1"></div>
       </div>
     </section>
 
@@ -3748,13 +3670,18 @@
       renderInflectionPanels();
     }
 
+    let lexiconAlphaFilter = 'all';
+    let lexiconPage = 0;
+    const LEXICON_PAGE_SIZE = 50;
+    const ML_ALPHA_LETTERS = ['അ','ആ','ഇ','ഈ','ഉ','ഊ','ഋ','എ','ഏ','ഐ','ഒ','ഓ','ക','ഖ','ഗ','ഘ','ച','ഛ','ജ','ഝ','ട','ഠ','ഡ','ഢ','ണ','ത','ഥ','ദ','ധ','ന','പ','ഫ','ബ','ഭ','മ','യ','ര','ല','വ','ശ','ഷ','സ','ഹ','ള','ഴ','റ'];
+
     function renderLexiconTable() {
       const q = document.getElementById('lexicon-search').value.trim().toLowerCase();
       const srcFilter = document.getElementById('lexicon-filter-source').value;
       const posFilter = document.getElementById('lexicon-filter-pos').value;
 
       const enriched = state.lexicon.map(e => ({ ...e, loanInfo: classifyLoanword(e.src) }));
-      const filtered = enriched.filter(e => {
+      const baseFiltered = enriched.filter(e => {
         if (srcFilter === 'user' && !e.isUser) return false;
         if (srcFilter === 'seed' && e.isUser) return false;
         if (srcFilter === 'gendered' && !e.isGendered) return false;
@@ -3762,43 +3689,76 @@
         if (srcFilter === 'abusive' && !e.isAbusive) return false;
         if (posFilter !== 'all' && e.pos !== posFilter) return false;
         if (q) {
-          const hay = `${e.src} ${e.srcIso} ${e.tgt.join(' ')} ${e.tgtIso.join(' ')} ${e.notes || ''} ${e.loanInfo.reasons.join(' ')}`.toLowerCase();
+          const hay = `${e.src} ${e.srcIso} ${e.tgt.join(' ')} ${e.tgtIso.join(' ')} ${e.notes || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
+      // Alphabetical Malayalam sort
+      baseFiltered.sort((a, b) => a.src.localeCompare(b.src, 'ml'));
+
+      // Build Malayalam Alphabet Index from available initial characters
+      const letterCounts = {};
+      baseFiltered.forEach(e => {
+        const ch = (e.src || '').trim().charAt(0);
+        if (ch) letterCounts[ch] = (letterCounts[ch] || 0) + 1;
+      });
+      const alphaEl = document.getElementById('lexicon-alpha-index');
+      if (alphaEl) {
+        const presentExtras = Object.keys(letterCounts).filter(c => !ML_ALPHA_LETTERS.includes(c)).sort((a, b) => a.localeCompare(b, 'ml'));
+        const allLetters = [...ML_ALPHA_LETTERS.filter(l => letterCounts[l]), ...presentExtras];
+        alphaEl.innerHTML = `<button type="button" data-alpha="all" class="px-2 py-0.5 rounded font-sans ${lexiconAlphaFilter === 'all' ? 'bg-slate-800 text-white font-semibold' : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'}">All (${baseFiltered.length})</button>` +
+          allLetters.map(l => `<button type="button" data-alpha="${escapeHtml(l)}" class="px-2 py-0.5 rounded ${lexiconAlphaFilter === l ? 'bg-[#146c43] text-white font-bold' : 'bg-white border border-slate-200 text-slate-800 hover:bg-emerald-50'}">${escapeHtml(l)} <span class="text-[10px] opacity-70">${letterCounts[l]}</span></button>`).join('');
+      }
+
+      const filtered = lexiconAlphaFilter === 'all'
+        ? baseFiltered
+        : baseFiltered.filter(e => (e.src || '').trim().charAt(0) === lexiconAlphaFilter);
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / LEXICON_PAGE_SIZE));
+      if (lexiconPage >= totalPages) lexiconPage = totalPages - 1;
+      if (lexiconPage < 0) lexiconPage = 0;
+      const pageSlice = filtered.slice(lexiconPage * LEXICON_PAGE_SIZE, (lexiconPage + 1) * LEXICON_PAGE_SIZE);
+
       document.getElementById('lexicon-result-count').textContent = `${filtered.length} entr${filtered.length === 1 ? 'y' : 'ies'}`;
       const tbody = document.getElementById('lexicon-table-body');
-      if (filtered.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-[#42635b]">No matching entries found.</td></tr>';
-        return;
+      if (pageSlice.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-xs text-slate-400">No matching entries found.</td></tr>';
+      } else {
+        tbody.innerHTML = pageSlice.map(e => `
+          <tr class="hover:bg-slate-50">
+            <td class="px-3 py-2">
+              <div class="font-semibold text-slate-900">${escapeHtml(e.src)} ${e.isUser ? '<span class="ml-1 px-1.5 py-0.5 text-[10px] font-sans rounded bg-emerald-50 text-[#146c43] font-semibold">Trained</span>' : ''}</div>
+              <div class="flex flex-wrap gap-1 mt-0.5">
+                ${e.isAbusive ? '<span class="px-1.5 py-0.5 rounded bg-orange-50 text-orange-800 text-[10px] font-sans">Abusive</span>' : ''}
+                ${e.origin === 'Native / Dravidian' ? '<span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 text-[10px] font-sans">Already Native</span>' : ''}
+              </div>
+            </td>
+            <td class="px-3 py-2 text-[#146c43] font-medium">${escapeHtml(e.tgt.join(', '))}</td>
+            <td class="px-3 py-2 text-xs font-sans text-slate-600">
+              <div>${escapeHtml(e.pos)}</div>
+              ${e.isGendered ? '<span class="text-[10px] text-purple-700 font-semibold">Gendered (-mār)</span>' : ''}
+            </td>
+            <td class="px-3 py-2 text-xs font-sans text-slate-500">${escapeHtml(e.notes || '')}</td>
+            <td class="px-3 py-2 text-right font-sans whitespace-nowrap">
+              <button type="button" data-lex-edit="${escapeHtml(e.id)}" class="text-xs font-semibold text-[#146c43] hover:underline mr-2">Edit</button>
+              <button type="button" data-lex-delete="${escapeHtml(e.id)}" class="text-xs font-semibold text-red-600 hover:underline">Delete</button>
+            </td>
+          </tr>`).join('');
       }
-      tbody.innerHTML = filtered.slice(0, 200).map(e => `
-        <tr class="hover:bg-[#f3f7f4]">
-          <td class="px-3 py-2">
-            <div class="font-semibold text-[#102b26]">${escapeHtml(e.src)} ${e.isUser ? '<span class="ml-1 px-1.5 py-0.5 text-[10px] font-sans rounded bg-[#e3f3eb] text-[#146c43] font-bold">Trained</span>' : ''}</div>
-            <div class="text-[11px] font-mono text-[#42635b]">${escapeHtml(e.srcIso)}</div>
-            <div class="flex flex-wrap gap-1 mt-1">
-              ${e.isAbusive ? '<span class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-900 text-[10px] font-sans font-bold">Abusive/Inappropriate</span>' : ''}
-              ${e.loanInfo.isLoan ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-sans font-semibold">${escapeHtml(e.loanInfo.reasons[0])}</span>` : '<span class="px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 text-[10px] font-sans">Clean</span>'}
-            </div>
-          </td>
-          <td class="px-3 py-2">
-            <div class="text-[#146c43] font-semibold">${escapeHtml(e.tgt.join(', '))}</div>
-            <div class="text-[11px] font-mono text-[#42635b]">${escapeHtml(e.tgtIso.join(', '))}</div>
-          </td>
-          <td class="px-3 py-2 text-xs font-sans">
-            <div>${escapeHtml(e.pos)}</div>
-            ${e.isGendered ? '<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-purple-100 text-purple-900 text-[10px] font-bold">Gendered (-mār)</span>' : '<span class="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 text-[10px]">Non-gendered (-kaḷ)</span>'}
-            ${e.srcIso.endsWith('r') ? `<span class="inline-block mt-0.5 ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-mono">${escapeHtml(e.rSandhi)}</span>` : ''}
-          </td>
-          <td class="px-3 py-2 text-xs font-sans text-[#42635b]">${escapeHtml(e.notes || '')}</td>
-          <td class="px-3 py-2 text-right font-sans whitespace-nowrap">
-            <button type="button" data-lex-edit="${escapeHtml(e.id)}" class="text-xs font-semibold text-[#146c43] hover:underline mr-2">Edit</button>
-            <button type="button" data-lex-delete="${escapeHtml(e.id)}" class="text-xs font-semibold text-red-700 hover:underline">Delete</button>
-          </td>
-        </tr>`).join('');
+
+      const pagEl = document.getElementById('lexicon-pagination');
+      if (pagEl) {
+        pagEl.innerHTML = totalPages <= 1 ? '' : `
+          <span>Page ${lexiconPage + 1} of ${totalPages}</span>
+          <div class="flex gap-1.5">
+            <button type="button" id="btn-lex-prev" ${lexiconPage === 0 ? 'disabled' : ''} class="px-2.5 py-1 rounded border border-slate-300 bg-white disabled:opacity-40">Prev</button>
+            <button type="button" id="btn-lex-next" ${lexiconPage >= totalPages - 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded border border-slate-300 bg-white disabled:opacity-40">Next</button>
+          </div>`;
+        document.getElementById('btn-lex-prev')?.addEventListener('click', () => { lexiconPage--; renderLexiconTable(); });
+        document.getElementById('btn-lex-next')?.addEventListener('click', () => { lexiconPage++; renderLexiconTable(); });
+      }
     }
 
     // ==================== 7. MUTATIONS & IMPORT/EXPORT ====================
@@ -3931,10 +3891,104 @@
     document.addEventListener('DOMContentLoaded', async () => {
       await Promise.all([initSqliteEngine(), initCsvBundles()]);
       await initExternalRulesXml();
-      document.getElementById('source-input').value = SAMPLES[0];
+      document.getElementById('source-input').value = '';
       renderTranslation();
       renderQueue();
       renderTrainerStats();
+
+
+      // CAT Parallel Segment Workbench
+      let catSegments = [];
+      function renderCatSegments() {
+        const tbody = document.getElementById('cat-segments-body');
+        if (!tbody) return;
+        if (!catSegments.length) {
+          tbody.innerHTML = '<tr><td colspan="4" class="px-3 py-4 text-center text-slate-400">Paste Malayalam text above and click <b>Load Segments</b>.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = catSegments.map((seg, i) => `
+          <tr class="${seg.confirmed ? 'cat-row-confirmed' : ''}">
+            <td class="px-2.5 py-2 text-slate-400 font-mono">${i + 1}</td>
+            <td class="px-2.5 py-2 text-slate-900 align-top">${escapeHtml(seg.src)}</td>
+            <td class="px-2.5 py-1.5 align-top">
+              <input type="text" data-cat-idx="${i}" value="${escapeHtml(seg.tgt)}" class="cat-tgt-input w-full px-2 py-1 rounded border border-slate-300 text-xs ml-text focus:outline-none focus:border-[#146c43]" />
+            </td>
+            <td class="px-2.5 py-2 text-right align-top whitespace-nowrap">
+              <button type="button" data-cat-confirm="${i}" class="px-2 py-1 rounded text-[11px] font-semibold ${seg.confirmed ? 'bg-emerald-600 text-white' : 'bg-slate-100 hover:bg-emerald-50 text-slate-700 border border-slate-300'}">${seg.confirmed ? '✓ Trained' : 'Confirm'}</button>
+            </td>
+          </tr>`).join('');
+      }
+      function loadCatFromText(rawText) {
+        const lines = String(rawText || '').split(/(?<=[.!?\n])\s+|\n+/).map(s => s.trim()).filter(Boolean);
+        catSegments = lines.map(src => ({
+          src,
+          tgt: translateText(src).map(t => t.out).join(''),
+          confirmed: false
+        }));
+        renderCatSegments();
+      }
+      document.getElementById('btn-cat-segment')?.addEventListener('click', () => {
+        loadCatFromText(document.getElementById('cat-source-paste').value);
+      });
+      document.getElementById('btn-cat-load-from-translator')?.addEventListener('click', () => {
+        const txt = document.getElementById('source-input').value;
+        document.getElementById('cat-source-paste').value = txt;
+        loadCatFromText(txt);
+      });
+      document.getElementById('cat-segments-body')?.addEventListener('input', e => {
+        const inp = e.target.closest('.cat-tgt-input');
+        if (!inp) return;
+        const idx = Number(inp.getAttribute('data-cat-idx'));
+        if (catSegments[idx]) { catSegments[idx].tgt = inp.value; catSegments[idx].confirmed = false; }
+      });
+      document.getElementById('cat-segments-body')?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-cat-confirm]');
+        if (!btn) return;
+        const idx = Number(btn.getAttribute('data-cat-confirm'));
+        const seg = catSegments[idx];
+        if (!seg || !seg.tgt.trim()) return;
+        const res = PachaTinyLM.trainParallelCorpus(seg.src, seg.tgt);
+        seg.confirmed = true;
+        saveState();
+        updateTinyLmBadge();
+        renderCatSegments();
+        renderTranslation();
+        showToast(`Segment ${idx + 1} trained (${res.learnedEvents} event(s)).`);
+      });
+      document.getElementById('btn-cat-train-all')?.addEventListener('click', () => {
+        if (!catSegments.length) return;
+        const srcs = catSegments.map(s => s.src).join('\n');
+        const tgts = catSegments.map(s => s.tgt).join('\n');
+        const res = PachaTinyLM.trainParallelCorpus(srcs, tgts);
+        catSegments.forEach(s => { if (s.tgt.trim()) s.confirmed = true; });
+        saveState();
+        updateTinyLmBadge();
+        renderCatSegments();
+        renderTranslation();
+        showToast(`Trained ${res.pairsProcessed} segment(s) into Tiny AI.`);
+      });
+
+      // Lexicon Category Tabs & Alphabet Index
+      document.getElementById('lexicon-category-tabs')?.addEventListener('click', e => {
+        const btn = e.target.closest('.lex-cat-btn');
+        if (!btn) return;
+        document.getElementById('lexicon-filter-pos').value = btn.getAttribute('data-cat-pos') || 'all';
+        document.getElementById('lexicon-filter-source').value = btn.getAttribute('data-cat-src') || 'all';
+        document.querySelectorAll('.lex-cat-btn').forEach(b => {
+          b.className = 'lex-cat-btn px-2.5 py-1 rounded border border-slate-200 bg-white text-slate-700 hover:bg-slate-50';
+        });
+        btn.className = 'lex-cat-btn px-2.5 py-1 rounded border border-slate-900 bg-slate-900 text-white font-semibold';
+        lexiconAlphaFilter = 'all';
+        lexiconPage = 0;
+        renderLexiconTable();
+      });
+      document.getElementById('lexicon-alpha-index')?.addEventListener('click', e => {
+        const btn = e.target.closest('[data-alpha]');
+        if (!btn) return;
+        lexiconAlphaFilter = btn.getAttribute('data-alpha') || 'all';
+        lexiconPage = 0;
+        renderLexiconTable();
+      });
 
       document.getElementById('nav-translator').addEventListener('click', () => switchTab('translator'));
       document.getElementById('nav-trainer').addEventListener('click', () => switchTab('trainer'));
