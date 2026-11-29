@@ -2991,6 +2991,19 @@
         const t = (prevIso && nextIso) ? (this.counts[`T|${prevIso}|${nextIso}|${tgtIso}`] || 0) : 0;
         return u + (l * 3) + (r * 3) + (t * 6);
       },
+      lookupMemory(srcIso) {
+        if (!srcIso) return null;
+        const prefix = `M|${srcIso}|`;
+        let bestTgt = null;
+        let bestCount = 0;
+        for (const [k, cnt] of Object.entries(this.counts || {})) {
+          if (k.startsWith(prefix) && cnt > bestCount) {
+            bestCount = cnt;
+            bestTgt = k.slice(prefix.length);
+          }
+        }
+        return bestTgt;
+      },
       bestAltIdx(prevIso, nextIso, entry) {
         if (!entry || !Array.isArray(entry.tgtIso) || entry.tgtIso.length <= 1) return 0;
         let bestIdx = 0;
@@ -3033,10 +3046,18 @@
                 learnedEvents++;
               }
             } else if (sWords.length === tWords.length && sWords[wi] !== tWords[wi]) {
-              // Parallel alignment candidate discovery
+              // Parallel alignment candidate discovery + word-level Translation Memory
               const k = `${sWords[wi]}|||${tWords[wi]}`;
               discovered.set(k, (discovered.get(k) || 0) + 1);
+              this.counts[`M|${sIsos[wi]}|${tWords[wi]}`] = (this.counts[`M|${sIsos[wi]}|${tWords[wi]}`] || 0) + 1;
             }
+          }
+          // Store full parallel phrase/sentence memory for direct recall
+          const fullSrcIso = sIsos.join(' ');
+          const fullTgtMl = tWords.join(' ');
+          if (fullSrcIso && fullTgtMl && fullSrcIso !== mlToIso(fullTgtMl)) {
+            this.counts[`M|${fullSrcIso}|${fullTgtMl}`] = (this.counts[`M|${fullSrcIso}|${fullTgtMl}`] || 0) + 1;
+            learnedEvents++;
           }
         }
         this.save();
@@ -3065,7 +3086,41 @@
         }
         let srcIso = mlToIso(tok);
         let match = null;
-        const phraseHit = matchPhraseAt(rawTokens, idx);
+        let phraseHit = matchPhraseAt(rawTokens, idx);
+        if (!phraseHit) {
+          // Check TinyLM trained parallel phrase memory (longest span up to 6 words)
+          for (let wLen = 6; wLen >= 2; wLen--) {
+            const wIndices = [];
+            let cur = idx;
+            let okSpan = true;
+            while (wIndices.length < wLen && cur < rawTokens.length) {
+              const rt = rawTokens[cur];
+              if (!rt || /^\s+$/.test(rt)) { cur++; continue; }
+              if (/^[.,!?;:"'()—–\-]+$/.test(rt)) { okSpan = false; break; }
+              wIndices.push(cur);
+              cur++;
+            }
+            if (!okSpan || wIndices.length < wLen) continue;
+            const spanIso = wIndices.map(wi => mlToIso(rawTokens[wi])).join(' ');
+            const memTgt = PachaTinyLM.lookupMemory(spanIso);
+            if (memTgt) {
+              const spanRaw = rawTokens.slice(idx, wIndices[wLen - 1] + 1).join('');
+              phraseHit = {
+                endIdx: wIndices[wLen - 1],
+                raw: spanRaw,
+                srcIso: spanIso,
+                match: {
+                  isOverride: true,
+                  entry: { id: 'tinylm_' + spanIso, src: spanRaw, srcIso: spanIso, tgt: [memTgt], tgtIso: [mlToIso(memTgt)], pos: 'AI Memory', origin: 'TinyLM', isGendered: false, rSandhi: 'ril' },
+                  caseChain: [],
+                  caseType: 'tinylm_phrase',
+                  srcSuffix: ''
+                }
+              };
+              break;
+            }
+          }
+        }
         if (phraseHit) {
           tok = phraseHit.raw;
           srcIso = phraseHit.srcIso;
@@ -3119,6 +3174,26 @@
             idx
           });
         } else {
+          const wordMemTgt = PachaTinyLM.lookupMemory(srcIso);
+          if (wordMemTgt) {
+            const memEntry = { id: 'tinylm_' + srcIso, src: tok, srcIso, tgt: [wordMemTgt], tgtIso: [mlToIso(wordMemTgt)], pos: 'AI Memory', origin: 'TinyLM', isGendered: false, rSandhi: 'ril' };
+            result.push({
+              type: 'replaced',
+              raw: tok,
+              srcIso,
+              outIso: mlToIso(wordMemTgt),
+              out: wordMemTgt,
+              entry: memEntry,
+              caseChain: [],
+              caseType: 'tinylm_word',
+              srcSuffix: '',
+              isOverride: true,
+              chosenIdx: 0,
+              key: `${idx}_${tok}`,
+              idx
+            });
+            continue;
+          }
           const loanInfo = classifyLoanword(tok);
           const uType = loanInfo.isLoan ? 'suspect' : (loanInfo.isName ? 'name' : 'native');
           result.push({
