@@ -46,11 +46,11 @@
       <m form="ttinmēl" tag="loc_mēl" /><m form="inmēl" tag="loc_mēl" /><m form="mēl" tag="loc_mēl" />
       <m form="ttinaṭiyil" tag="loc_aṭiyil" /><m form="inaṭiyil" tag="loc_aṭiyil" /><m form="aṭiyil" tag="loc_aṭiyil" />
       <m form="ttiṅkal" tag="loc" /><m form="iṅkal" tag="loc" />
-      <m form="ttil" tag="loc" /><m form="il" tag="loc" /><m form="ttŭ" tag="loc" />
+      <m form="ttil" tag="loc" /><m form="il" tag="loc" /><m form="ttŭ" tag="loc" /><m form="ttu" tag="loc" />
       <m form="ttinṯe" tag="gen" /><m form="ttinṟe" tag="gen" /><m form="inṯe" tag="gen" /><m form="inṟe" tag="gen" /><m form="uṭe" tag="gen" /><m form="nṯe" tag="gen" /><m form="nṟe" tag="gen" /><m form="ṯe" tag="gen" /><m form="ṟe" tag="gen" />
-      <m form="ttinŭ" tag="dat" /><m form="inŭ" tag="dat" /><m form="kkŭ" tag="dat" /><m form="nŭ" tag="dat" />
+      <m form="ttinŭ" tag="dat" /><m form="ttinu" tag="dat" /><m form="inŭ" tag="dat" /><m form="inu" tag="dat" /><m form="kkŭ" tag="dat" /><m form="kku" tag="dat" /><m form="nŭ" tag="dat" /><m form="nu" tag="dat" />
       <m form="tte" tag="acc" /><m form="ine" tag="acc" /><m form="e" tag="acc" />
-      <m form="ttōṭŭ" tag="soc" /><m form="inōṭŭ" tag="soc" /><m form="ōṭŭ" tag="soc" />
+      <m form="ttōṭŭ" tag="soc" /><m form="ttōṭu" tag="soc" /><m form="inōṭŭ" tag="soc" /><m form="inōṭu" tag="soc" /><m form="ōṭŭ" tag="soc" /><m form="ōṭu" tag="soc" />
       <m form="ttāl" tag="ins" /><m form="ināl" tag="ināl" /><m form="āl" tag="ins" /><m form="ālē" tag="ālē" />
       <m form="inēkkāḷ" tag="comp_inēkkāḷ" /><m form="ēkkāḷ" tag="comp_inēkkāḷ" />
     </slot>
@@ -63,7 +63,13 @@
       <m form="uvēṇṭi" tag="for_vēṇṭi" /><m form="vēṇṭi" tag="for_vēṇṭi" />
       <m form="umāyi" tag="with" /><m form="umottŭ" tag="tog" />
       <m form="ōḷaṁ" tag="ōḷaṁ" /><m form="tōṟuṁ" tag="dist_tōṟuṁ" />
-      <m form="koṇṭŭ" tag="c_koṇṭŭ" /><m form="pōle" tag="c_pōle" />
+      <m form="koṇṭŭ" tag="c_koṇṭŭ" /><m form="koṇṭu" tag="c_koṇṭŭ" /><m form="pōle" tag="c_pōle" />
+      <m form="uṭanīḷaṁ" tag="p_uṭanīḷaṁ" /><m form="uṭanīḷam" tag="p_uṭanīḷaṁ" />
+      <m form="oṭṭāke" tag="p_oṭṭāke" /><m form="āke" tag="p_āke" />
+      <m form="ellāṁ" tag="p_ellāṁ" /><m form="ellām" tag="p_ellāṁ" />
+      <m form="muḻuvanuṁ" tag="p_muḻuvanuṁ" /><m form="muḻuvan" tag="p_muḻuvan" />
+      <m form="kūṭāte" tag="p_kūṭāte" /><m form="kūṭe" tag="p_kūṭe" /><m form="kūṭi" tag="p_kūṭi" />
+      <m form="uḷppeṭe" tag="p_uḷppeṭe" /><m form="oḻike" tag="p_oḻike" />
       <m form="otta" tag="dat_otta" />
       <m form="ile" tag="adj_e" />
       <m form="mūlaṁ" tag="c_mūlaṁ" /><m form="mūlam" tag="c_mūlaṁ" />
@@ -192,6 +198,9 @@
       <m form="uḷḷu" tag="uḷḷu" />
       <m form="tanne" tag="emph_tanne" />
       <m form="tannē" tag="emph_tanne" />
+      <m form="itŭ" tag="cl_itŭ" /><m form="itu" tag="cl_itŭ" />
+      <m form="atŭ" tag="cl_atŭ" /><m form="atu" tag="cl_atŭ" />
+      <m form="iva" tag="cl_iva" /><m form="ava" tag="cl_ava" />
       <m form="eviṭe" tag="q_eviṭe" />
       <m form="ārŭ" tag="q_ārŭ" />
       <m form="āru" tag="q_ārŭ" />
