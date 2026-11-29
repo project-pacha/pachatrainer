@@ -396,6 +396,38 @@
         </div>
       </div>
 
+      <!-- Tiny N-gram AI & Parallel Corpus Learner (0-server) -->
+      <div class="pacha-card p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Client-Side Statistical AI (0-Server N-gram Learner)</span>
+            <h2 class="text-base font-bold text-[#102b26]">Parallel Corpus Trainer &amp; Context Disambiguator</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="tiny-lm-badge" class="text-[11px] font-mono bg-purple-50 text-purple-800 border border-purple-200 px-2 py-0.5 rounded-full font-bold">0 patterns</span>
+            <button id="btn-clear-tinylm" type="button" class="text-xs font-semibold text-[#42635b] hover:text-red-700 underline">Reset AI Memory</button>
+          </div>
+        </div>
+        <p class="text-xs text-[#42635b]">Paste line-aligned <b>Malayalam</b> and <b>Pacha Malayalam</b> sentences below. The N-gram learner extracts context weights (to auto-pick the best alternative for multi-option words) and discovers unmapped word pairs.</p>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-bold text-[#42635b] mb-1">Source Malayalam (1 sentence per line)</label>
+            <textarea id="tinylm-src" rows="3" placeholder="ഭൂമിയിൽ ജലം ഉണ്ട്&#10;സൂര്യൻ പ്രകാശിക്കുന്നു" class="w-full p-2.5 rounded-lg border-2 border-[#102b26] text-xs ml-text"></textarea>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#42635b] mb-1">Reference Pacha Malayalam (matching lines)</label>
+            <textarea id="tinylm-tgt" rows="3" placeholder="മണ്ണിൽ വെള്ളം ഉണ്ട്&#10;ഞായർ മിന്നുന്നു" class="w-full p-2.5 rounded-lg border-2 border-[#102b26] text-xs ml-text"></textarea>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="btn-train-tinylm" type="button" class="pacha-btn bg-purple-700 hover:bg-purple-800 text-white px-4 py-1.5 rounded-lg text-xs font-bold">
+            Train N-gram AI &amp; Discover Pairs
+          </button>
+          <span id="tinylm-status" class="text-xs text-[#42635b]"></span>
+        </div>
+        <div id="tinylm-candidates" class="hidden space-y-1.5 pt-2 border-t border-gray-200"></div>
+      </div>
+
       <!-- Inflection Overrides & Sandhi Rules -->
       <div class="pacha-card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-3">
@@ -1290,6 +1322,8 @@
       if (caseType === 'nom_van' || caseType === 'nom_vaḷ' || caseType === 'nom_var' || caseType === 'nom_va') return stemIso + caseType.slice(4);
       if (caseType === 'c_mūlaṁ' || caseType === 'c_vaḻi') return (stemIso.endsWith('ŭ') ? stemIso.slice(0, -1) + 'u' : stemIso) + caseType.slice(2);
       if (caseType === 'emph_tanne') return (stemIso.endsWith('ŭ') ? stemIso.slice(0, -1) : stemIso) + 'tanne';
+      if (caseType.startsWith('cl_')) return joinVowelSuffix(stemIso, caseType.slice(3));
+      if (caseType.startsWith('p_')) return joinVowelSuffix(stemIso, caseType.slice(2));
       if (caseType === 'comp_inēkkāḷ') return joinVowelSuffix(stemIso, 'inēkkāḷ');
       if (caseType.startsWith('adv_')) return joinVowelSuffix(stemIso, caseType.slice(4));
       if (caseType.startsWith('cond_āy')) return joinVowelSuffix(stemIso, caseType.slice(5));
@@ -1427,11 +1461,11 @@
         { form: 'ttinmēl', tag: 'loc_mēl' }, { form: 'inmēl', tag: 'loc_mēl' }, { form: 'mēl', tag: 'loc_mēl' },
         { form: 'ttinaṭiyil', tag: 'loc_aṭiyil' }, { form: 'inaṭiyil', tag: 'loc_aṭiyil' }, { form: 'aṭiyil', tag: 'loc_aṭiyil' },
         { form: 'ttiṅkal', tag: 'loc' }, { form: 'iṅkal', tag: 'loc' },
-        { form: 'ttil', tag: 'loc' }, { form: 'il', tag: 'loc' }, { form: 'ttŭ', tag: 'loc' },
+        { form: 'ttil', tag: 'loc' }, { form: 'il', tag: 'loc' }, { form: 'ttŭ', tag: 'loc' }, { form: 'ttu', tag: 'loc' },
         { form: 'ttinṯe', tag: 'gen' }, { form: 'ttinṟe', tag: 'gen' }, { form: 'inṯe', tag: 'gen' }, { form: 'inṟe', tag: 'gen' }, { form: 'uṭe', tag: 'gen' }, { form: 'nṯe', tag: 'gen' }, { form: 'nṟe', tag: 'gen' }, { form: 'ṯe', tag: 'gen' }, { form: 'ṟe', tag: 'gen' },
-        { form: 'ttinŭ', tag: 'dat' }, { form: 'inŭ', tag: 'dat' }, { form: 'kkŭ', tag: 'dat' }, { form: 'nŭ', tag: 'dat' },
+        { form: 'ttinŭ', tag: 'dat' }, { form: 'ttinu', tag: 'dat' }, { form: 'inŭ', tag: 'dat' }, { form: 'inu', tag: 'dat' }, { form: 'kkŭ', tag: 'dat' }, { form: 'kku', tag: 'dat' }, { form: 'nŭ', tag: 'dat' }, { form: 'nu', tag: 'dat' },
         { form: 'tte', tag: 'acc' }, { form: 'ine', tag: 'acc' }, { form: 'e', tag: 'acc' },
-        { form: 'ttōṭŭ', tag: 'soc' }, { form: 'inōṭŭ', tag: 'soc' }, { form: 'ōṭŭ', tag: 'soc' },
+        { form: 'ttōṭŭ', tag: 'soc' }, { form: 'ttōṭu', tag: 'soc' }, { form: 'inōṭŭ', tag: 'soc' }, { form: 'inōṭu', tag: 'soc' }, { form: 'ōṭŭ', tag: 'soc' }, { form: 'ōṭu', tag: 'soc' },
         { form: 'ttāl', tag: 'ins' }, { form: 'ināl', tag: 'ināl' }, { form: 'ālē', tag: 'ālē' }, { form: 'āl', tag: 'ins' }, { form: 'inēkkāḷ', tag: 'comp_inēkkāḷ' }, { form: 'ēkkāḷ', tag: 'comp_inēkkāḷ' }
       ],
       POSTP: [
@@ -1442,7 +1476,13 @@
         { form: 'uvēṇṭi', tag: 'for_vēṇṭi' }, { form: 'vēṇṭi', tag: 'for_vēṇṭi' },
         { form: 'umāyi', tag: 'with' }, { form: 'umottŭ', tag: 'tog' },
         { form: 'ōḷaṁ', tag: 'ōḷaṁ' }, { form: 'tōṟuṁ', tag: 'dist_tōṟuṁ' },
-        { form: 'koṇṭŭ', tag: 'c_koṇṭŭ' }, { form: 'pōle', tag: 'c_pōle' },
+        { form: 'koṇṭŭ', tag: 'c_koṇṭŭ' }, { form: 'koṇṭu', tag: 'c_koṇṭŭ' }, { form: 'pōle', tag: 'c_pōle' },
+        { form: 'uṭanīḷaṁ', tag: 'p_uṭanīḷaṁ' }, { form: 'uṭanīḷam', tag: 'p_uṭanīḷaṁ' },
+        { form: 'oṭṭāke', tag: 'p_oṭṭāke' }, { form: 'āke', tag: 'p_āke' },
+        { form: 'ellāṁ', tag: 'p_ellāṁ' }, { form: 'ellām', tag: 'p_ellāṁ' },
+        { form: 'muḻuvanuṁ', tag: 'p_muḻuvanuṁ' }, { form: 'muḻuvan', tag: 'p_muḻuvan' },
+        { form: 'kūṭāte', tag: 'p_kūṭāte' }, { form: 'kūṭe', tag: 'p_kūṭe' }, { form: 'kūṭi', tag: 'p_kūṭi' },
+        { form: 'uḷppeṭe', tag: 'p_uḷppeṭe' }, { form: 'oḻike', tag: 'p_oḻike' },
         { form: 'otta', tag: 'dat_otta' }, { form: 'ile', tag: 'adj_e' },
         { form: 'mūlaṁ', tag: 'c_mūlaṁ' }, { form: 'mūlam', tag: 'c_mūlaṁ' }, { form: 'vaḻi', tag: 'c_vaḻi' },
         { form: 'āyiṭṭuṇṭŭ', tag: 'āyiṭṭuṇṭŭ' }, { form: 'āyiṭṭilla', tag: 'āyiṭṭilla' }, { form: 'āyiṭṭuṁ', tag: 'āyiṭṭuṁ' },
@@ -1506,7 +1546,10 @@
         { form: 'eviṭe', tag: 'q_eviṭe' }, { form: 'ārŭ', tag: 'q_ārŭ' }, { form: 'āru', tag: 'q_ārŭ' },
         { form: 'entŭ', tag: 'q_entŭ' }, { form: 'entu', tag: 'q_entŭ' }, { form: 'eppōḷ', tag: 'q_eppōḷ' },
         { form: 'eṅṅane', tag: 'q_eṅṅane' }, { form: 'ētŭ', tag: 'q_ētŭ' }, { form: 'ētu', tag: 'q_ētŭ' },
-        { form: 'etra', tag: 'q_etra' }, { form: 'tanne', tag: 'emph_tanne' }, { form: 'tannē', tag: 'emph_tanne' }
+        { form: 'etra', tag: 'q_etra' }, { form: 'tanne', tag: 'emph_tanne' }, { form: 'tannē', tag: 'emph_tanne' },
+        { form: 'itŭ', tag: 'cl_itŭ' }, { form: 'itu', tag: 'cl_itŭ' },
+        { form: 'atŭ', tag: 'cl_atŭ' }, { form: 'atu', tag: 'cl_atŭ' },
+        { form: 'iva', tag: 'cl_iva' }, { form: 'ava', tag: 'cl_ava' }
       ]
     };
 
@@ -1529,12 +1572,13 @@
     function getBoundaryCandidates(stem, morForm, tag) {
       const cands = [];
       // If suffix starts with -m linker (e.g. māya), prefer -ṁ/-m noun stems first
-      if (morForm.startsWith('m') && stem.endsWith('a')) {
+      if ((morForm.startsWith('m') || morForm.startsWith('tt')) && stem.endsWith('a')) {
         cands.push(stem + 'ṁ', stem + 'm');
       }
       cands.push(stem);
       if (stem.endsWith('m')) cands.push(stem.slice(0, -1) + 'ṁ');
       if (stem.endsWith('ṁ')) cands.push(stem.slice(0, -1) + 'm');
+      if (stem.endsWith('u')) cands.push(stem.slice(0, -1) + 'ŭ');
       // Vowel-initial morpheme: reverse linkers (m->ṁ, y/yy->a/i/ai, v->ā/u/ū, ṇṇ/ll/ḷḷ->ṇ/l/ḷ, ṟ->r, cons->ŭ)
       if (/^[aāiīuūeēoō]/.test(morForm)) {
         if (stem.endsWith('yy')) cands.push(stem.slice(0, -2) + 'ai', stem.slice(0, -2));
@@ -2071,6 +2115,10 @@
           word TEXT PRIMARY KEY,
           added_at TEXT DEFAULT CURRENT_TIMESTAMP
         );
+        CREATE TABLE IF NOT EXISTS ngram_stats (
+          ctx_key TEXT PRIMARY KEY,
+          count INTEGER DEFAULT 1
+        );
       `);
       try {
         const cols = database.exec("PRAGMA table_info(lexicon)")[0]?.values.map(r => r[1]) || [];
@@ -2140,6 +2188,13 @@
 
       const qRes = db.exec('SELECT word FROM unmapped_queue ORDER BY rowid ASC');
       state.unmappedQueue = qRes.length > 0 ? qRes[0].values.map(r => String(r[0])) : [];
+      try {
+        const ngRes = db.exec('SELECT ctx_key, count FROM ngram_stats');
+        if (ngRes.length > 0 && ngRes[0].values.length > 0) {
+          PachaTinyLM.counts = {};
+          ngRes[0].values.forEach(r => { PachaTinyLM.counts[String(r[0])] = Number(r[1]) || 1; });
+        }
+      } catch (e) {}
     }
 
     function updateSqliteBadge(label, ok = true) {
@@ -2306,7 +2361,8 @@
     }
     function lookupIsoTokenNoOverride(wordIso) {
       // 1. Exact lexicon match in ISO (or verb past / verb root match)
-      const exact = state.lexicon.find(e => e.srcIso === wordIso);
+      const altHalfU = wordIso.endsWith('u') ? (wordIso.slice(0, -1) + 'ŭ') : '';
+      const exact = state.lexicon.find(e => e.srcIso === wordIso || (altHalfU && e.srcIso === altHalfU));
       if (exact) {
         return { isOverride: false, entry: exact, caseChain: [], caseType: '', srcSuffix: '' };
       }
@@ -2499,6 +2555,41 @@
       const slotRes = peelSlotGrammar(wordIso, ['CLITIC', 'COP_NEG', 'NOMINALIZER', 'PARTICIPLE', 'VERB_END', 'POSTP', 'CASE', 'PLURAL'], [], '', 0);
       if (slotRes) return slotRes;
 
+      // 2c. Number + Noun compound fallback (e.g. ഒരുലക്ഷം, പത്തുലക്ഷം, രണ്ടുലക്ഷത്തിന്)
+      if (!lookupIsoTokenNoOverride._inNum) {
+        const ML_NUM_PREFIXES = [
+          'pattonpatu', 'patinonnŭ', 'patinonnu', 'pantraṇṭŭ', 'pantraṇṭu', 'patimūnnu', 'patimūnnŭ',
+          'patinālu', 'patinālŭ', 'patinañcu', 'patinañcŭ', 'patināṟu', 'patināṟŭ', 'patinēḻu', 'patinēḻŭ', 'patineṭṭu', 'patineṭṭŭ',
+          'toṇṇūṟu', 'toṇṇūṟŭ', 'irupattŭ', 'irupatu', 'muppattŭ', 'muppatu', 'nālpattŭ', 'nālpatu',
+          'ampattŭ', 'ampatu', 'aṟupattŭ', 'aṟupatu', 'eḻupattŭ', 'eḻupatu', 'eṇpattŭ', 'eṇpatu',
+          'āyirattŭ', 'āyiraṁ', 'nūṟṟi', 'nūṟu', 'nūṟŭ', 'onpatŭ', 'onpatu', 'pattu', 'pattŭ',
+          'raṇṭu', 'raṇṭŭ', 'mūnnu', 'mūnnŭ', 'nālu', 'nālŭ', 'añcu', 'añcŭ', 'āṟu', 'āṟŭ',
+          'ēḻu', 'ēḻŭ', 'eṭṭu', 'eṭṭŭ', 'onnu', 'onnŭ', 'mukkāl', 'kāl', 'ara', 'oru', 'or'
+        ];
+        lookupIsoTokenNoOverride._inNum = true;
+        try {
+          for (const numIso of ML_NUM_PREFIXES) {
+            if (wordIso.startsWith(numIso) && wordIso.length >= numIso.length + 2) {
+              const restIso = wordIso.slice(numIso.length);
+              const subMatch = lookupIsoTokenNoOverride(restIso);
+              if (subMatch && !subMatch.isCompound) {
+                return {
+                  isOverride: false,
+                  isNumberCompound: true,
+                  numPrefixIso: numIso,
+                  entry: subMatch.entry,
+                  caseChain: subMatch.caseChain,
+                  caseType: subMatch.caseType,
+                  srcSuffix: subMatch.srcSuffix
+                };
+              }
+            }
+          }
+        } finally {
+          lookupIsoTokenNoOverride._inNum = false;
+        }
+      }
+
       // 3. Compound word fallback (only when both halves are valid roots and at least one is in lexicon)
       const comp = splitCompoundWordIso(wordIso);
       if (comp) {
@@ -2670,6 +2761,14 @@
           rIso = applyCaseSandhiChainIso(rBase, match.rightLex.chain, { pos: match.rightLex.entry.pos, isGendered: match.rightLex.entry.isGendered, rSandhi: match.rightLex.entry.rSandhi });
         }
         return lJoin + rIso;
+      }
+      if (match.isNumberCompound) {
+        const subMatch = { ...match, isNumberCompound: false };
+        const infRest = inflectEntryAltIso(entry, altIdx, subMatch, baseTgtIso);
+        const np = match.numPrefixIso || '';
+        if (np === 'oru' && /^[aāiīuūeēoō]/.test(infRest)) return 'or' + infRest;
+        if (np === 'or' && !/^[aāiīuūeēoō]/.test(infRest)) return 'oru' + infRest;
+        return np + infRest;
       }
       if (match.isOverride) return baseTgtIso;
       const pastList = entry.tgtVerbPast ? entry.tgtVerbPast.split(',').map(s => s.trim()).filter(Boolean) : [];
@@ -2848,6 +2947,112 @@
       } catch (e) {}
     }
 
+
+    // ==================== 2C. TINY N-GRAM STATISTICAL LEARNER (0-SERVER AI) ====================
+    const TINY_LM_KEY = 'pacha_tiny_ngram_v1';
+    const PachaTinyLM = {
+      counts: {}, // key -> count
+      load() {
+        try {
+          const raw = localStorage.getItem(TINY_LM_KEY);
+          if (raw) this.counts = JSON.parse(raw) || {};
+        } catch (e) {}
+      },
+      save() {
+        try { localStorage.setItem(TINY_LM_KEY, JSON.stringify(this.counts)); } catch (e) {}
+        if (typeof db !== 'undefined' && db) {
+          try {
+            db.run('CREATE TABLE IF NOT EXISTS ngram_stats (ctx_key TEXT PRIMARY KEY, count INTEGER DEFAULT 1)');
+            db.run('DELETE FROM ngram_stats');
+            const stmt = db.prepare('INSERT INTO ngram_stats (ctx_key, count) VALUES (?, ?)');
+            for (const [k, v] of Object.entries(this.counts)) {
+              if (v > 0) stmt.run([k, v]);
+            }
+            stmt.free();
+          } catch (e) {}
+        }
+      },
+      bump(k, delta = 1) {
+        if (!k) return;
+        this.counts[k] = (this.counts[k] || 0) + delta;
+      },
+      learnContext(prevIso, nextIso, tgtIso) {
+        if (!tgtIso) return;
+        this.bump(`U|${tgtIso}`, 1);
+        if (prevIso) this.bump(`L|${prevIso}|${tgtIso}`, 1);
+        if (nextIso) this.bump(`R|${tgtIso}|${nextIso}`, 1);
+        if (prevIso && nextIso) this.bump(`T|${prevIso}|${nextIso}|${tgtIso}`, 1);
+      },
+      scoreAlt(prevIso, nextIso, tgtIso) {
+        if (!tgtIso) return 0;
+        const u = this.counts[`U|${tgtIso}`] || 0;
+        const l = prevIso ? (this.counts[`L|${prevIso}|${tgtIso}`] || 0) : 0;
+        const r = nextIso ? (this.counts[`R|${tgtIso}|${nextIso}`] || 0) : 0;
+        const t = (prevIso && nextIso) ? (this.counts[`T|${prevIso}|${nextIso}|${tgtIso}`] || 0) : 0;
+        return u + (l * 3) + (r * 3) + (t * 6);
+      },
+      bestAltIdx(prevIso, nextIso, entry) {
+        if (!entry || !Array.isArray(entry.tgtIso) || entry.tgtIso.length <= 1) return 0;
+        let bestIdx = 0;
+        let bestScore = -1;
+        for (let i = 0; i < entry.tgtIso.length; i++) {
+          const s = this.scoreAlt(prevIso, nextIso, entry.tgtIso[i]);
+          if (s > bestScore) { bestScore = s; bestIdx = i; }
+        }
+        return bestScore > 0 ? bestIdx : 0;
+      },
+      trainParallelCorpus(srcText, tgtText) {
+        const srcLines = String(srcText || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+        const tgtLines = String(tgtText || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+        const pairsCount = Math.min(srcLines.length, tgtLines.length);
+        const discovered = new Map();
+        let learnedEvents = 0;
+
+        for (let li = 0; li < pairsCount; li++) {
+          const sWords = normalizeMalayalam(srcLines[li]).split(/\s+/).map(w => w.replace(/^[.,!?;:"'()—–\-]+|[.,!?;:"'()—–\-]+$/g, '')).filter(Boolean);
+          const tWords = normalizeMalayalam(tgtLines[li]).split(/\s+/).map(w => w.replace(/^[.,!?;:"'()—–\-]+|[.,!?;:"'()—–\-]+$/g, '')).filter(Boolean);
+          const sIsos = sWords.map(w => mlToIso(w));
+          const tIsos = tWords.map(w => mlToIso(w));
+
+          for (let wi = 0; wi < sIsos.length; wi++) {
+            const match = lookupIsoToken(sIsos[wi]);
+            const prevIso = wi > 0 ? sIsos[wi - 1] : '^';
+            const nextIso = wi + 1 < sIsos.length ? sIsos[wi + 1] : '$';
+            if (match && match.entry && match.entry.tgtIso && match.entry.tgtIso.length > 0) {
+              // Find which alternative appears (exact or stem) in target sentence
+              let matchedAlt = null;
+              for (const altIso of match.entry.tgtIso) {
+                const inf = inflectEntryAltIso(match.entry, match.entry.tgtIso.indexOf(altIso), match, altIso);
+                if (tIsos.includes(inf) || tIsos.includes(altIso) || tIsos.some(tw => tw.startsWith(altIso.replace(/[ŭu]$/, '')))) {
+                  matchedAlt = altIso;
+                  break;
+                }
+              }
+              if (matchedAlt) {
+                this.learnContext(prevIso, nextIso, matchedAlt);
+                learnedEvents++;
+              }
+            } else if (sWords.length === tWords.length && sWords[wi] !== tWords[wi]) {
+              // Parallel alignment candidate discovery
+              const k = `${sWords[wi]}|||${tWords[wi]}`;
+              discovered.set(k, (discovered.get(k) || 0) + 1);
+            }
+          }
+        }
+        this.save();
+        return {
+          pairsProcessed: pairsCount,
+          learnedEvents,
+          totalPatterns: Object.keys(this.counts).length,
+          candidates: Array.from(discovered.entries()).map(([k, freq]) => {
+            const [src, tgt] = k.split('|||');
+            return { src, tgt, freq };
+          }).sort((a, b) => b.freq - a.freq)
+        };
+      }
+    };
+    PachaTinyLM.load();
+
     function translateText(mlInput) {
       const rawTokens = normalizeMalayalam(mlInput).split(/(\s+|[.,!?;:"'()—–\-]+)/);
       const result = [];
@@ -2890,7 +3095,9 @@
             });
             continue;
           }
-          const chosenIdx = state.selectedAlts[key] || 0;
+          const prevWordIso = (idx > 0 && rawTokens[idx - 2]) ? mlToIso(rawTokens[idx - 2]) : '^';
+          const nextWordIso = (idx + 2 < rawTokens.length && rawTokens[idx + 2]) ? mlToIso(rawTokens[idx + 2]) : '$';
+          const chosenIdx = state.selectedAlts[key] !== undefined ? state.selectedAlts[key] : PachaTinyLM.bestAltIdx(prevWordIso, nextWordIso, match.entry);
           let baseTgtIso = match.entry.tgtIso[chosenIdx] || match.entry.tgtIso[0];
           let outIso = inflectEntryAltIso(match.entry, chosenIdx, match, baseTgtIso);
           const outMl = isoToMl(outIso);
@@ -3700,6 +3907,46 @@
       });
 
       // Queue & Overrides & Suffix Rules
+      const updateTinyLmBadge = () => {
+        const b = document.getElementById('tiny-lm-badge');
+        if (b) b.textContent = `${Object.keys(PachaTinyLM.counts || {}).length} patterns`;
+      };
+      updateTinyLmBadge();
+      document.getElementById('btn-train-tinylm')?.addEventListener('click', () => {
+        const srcTxt = document.getElementById('tinylm-src').value;
+        const tgtTxt = document.getElementById('tinylm-tgt').value;
+        const res = PachaTinyLM.trainParallelCorpus(srcTxt, tgtTxt);
+        updateTinyLmBadge();
+        document.getElementById('tinylm-status').textContent = `Processed ${res.pairsProcessed} line(s), reinforced ${res.learnedEvents} context event(s).`;
+        const candEl = document.getElementById('tinylm-candidates');
+        if (res.candidates.length > 0) {
+          candEl.classList.remove('hidden');
+          candEl.innerHTML = '<div class="text-[11px] font-bold uppercase text-purple-700">Discovered Parallel Candidates (click to pre-fill Trainer):</div>' +
+            res.candidates.slice(0, 12).map(c =>
+              `<button type="button" class="tinylm-cand-btn inline-flex items-center gap-1.5 px-2.5 py-1 mr-1.5 mb-1 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-300 text-xs ml-text" data-src="${escapeHtml(c.src)}" data-tgt="${escapeHtml(c.tgt)}"><b>${escapeHtml(c.src)}</b> → ${escapeHtml(c.tgt)} <span class="text-[10px] font-mono text-purple-700">(${c.freq}x)</span></button>`
+            ).join('');
+          candEl.querySelectorAll('.tinylm-cand-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              document.getElementById('train-src').value = btn.getAttribute('data-src') || '';
+              document.getElementById('train-tgt').value = btn.getAttribute('data-tgt') || '';
+              updateInflectionPreview();
+              showToast('Pre-filled Trainer from parallel pair!');
+            });
+          });
+        } else {
+          candEl.classList.add('hidden');
+          candEl.innerHTML = '';
+        }
+        renderTranslation();
+      });
+      document.getElementById('btn-clear-tinylm')?.addEventListener('click', () => {
+        PachaTinyLM.counts = {};
+        PachaTinyLM.save();
+        updateTinyLmBadge();
+        document.getElementById('tinylm-status').textContent = 'AI memory cleared.';
+        renderTranslation();
+      });
+
       document.getElementById('btn-scan-corpus').addEventListener('click', () => {
         const added = scanCorpusToQueue(document.getElementById('corpus-scan-input').value);
         document.getElementById('corpus-scan-input').value = '';
