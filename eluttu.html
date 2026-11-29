@@ -1637,6 +1637,17 @@
           state.overrides = ovRes[0].values.map(r => ({ id: String(r[0]), src_form: String(r[1]), src_iso: String(r[2]), tgt_forms: JSON.parse(r[3]), tgt_iso: JSON.parse(r[4]), notes: String(r[5] || ''), isUser: Number(r[6]) === 1 }));
         }
       } catch (e) {}
+      try {
+        const ngRes = db.exec('SELECT ctx_key, count FROM ngram_stats');
+        if (ngRes.length > 0 && ngRes[0].values.length > 0) {
+          const merged = { ...(PachaTinyLM.counts || {}) };
+          ngRes[0].values.forEach(r => {
+            const k = String(r[0]);
+            merged[k] = Math.max(merged[k] || 0, Number(r[1]) || 1);
+          });
+          PachaTinyLM.counts = merged;
+        }
+      } catch (e) {}
       db.close();
     }
 
